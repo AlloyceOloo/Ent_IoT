@@ -1,0 +1,37 @@
+1763716090: mosquitto version 2.0.22 starting
+1763716090: Config loaded from /mosquitto/config/mosquitto.conf.
+1763716090: Opening ipv4 listen socket on port 1883.
+1763716090: Opening ipv6 listen socket on port 1883.
+1763716090: mosquitto version 2.0.22 running
+1763716104: New connection from 10.10.1.1:38722 on port 1883.
+1763716104: New client connected from 10.10.1.1:38722 as nodered0e4c6636b861398e (p2, c1, k60).
+1763716861: mosquitto version 2.0.22 terminating
+1763716861: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1763716879: mosquitto version 2.0.22 starting
+1763716879: Config loaded from /mosquitto/config/mosquitto.conf.
+1763716879: Opening ipv4 listen socket on port 1883.
+1763716879: Opening ipv6 listen socket on port 1883.
+1763716879: mosquitto version 2.0.22 running
+1763716891: New connection from 10.10.1.1:51614 on port 1883.
+1763716891: New client connected from 10.10.1.1:51614 as nodered0e4c6636b861398e (p2, c1, k60).
+1763716970: New connection from 10.10.1.1:37004 on port 1883.
+1763716970: New client connected from 10.10.1.1:37004 as auto-DEB9A952-9C53-4A03-DCFE-236D8BA70F19 (p2, c1, k60).
+1763717201: New connection from 10.10.1.1:35316 on port 1883.
+1763717201: New client connected from 10.10.1.1:35316 as auto-B069A05F-E886-156D-F27A-BE46E09FF309 (p2, c1, k60).
+1763717201: Client auto-B069A05F-E886-156D-F27A-BE46E09FF309 disconnected.
+1763717219: Client auto-DEB9A952-9C53-4A03-DCFE-236D8BA70F19 disconnected.
+1763717277: New connection from 10.10.1.1:33266 on port 1883.
+1763717277: New client connected from 10.10.1.1:33266 as auto-2F1E1AF9-1908-8E3D-4B77-10887464C37F (p2, c1, k60).
+1763717609: Client nodered0e4c6636b861398e disconnected.
+1763717609: New connection from 10.10.1.1:38376 on port 1883.
+1763717609: New client connected from 10.10.1.1:38376 as nodered8924947aa341a469 (p2, c1, k60).
+1763718280: Client nodered8924947aa341a469 disconnected.
+1763718280: New connection from 10.10.1.1:56226 on port 1883.
+1763718280: New client connected from 10.10.1.1:56226 as nodered055588f37e834e37 (p2, c1, k60).
+1763718314: Client nodered055588f37e834e37 disconnected.
+1763718314: New connection from 10.10.1.1:45130 on port 1883.
+1763718314: New client connected from 10.10.1.1:45130 as noderedd56da88f84e0404f (p2, c1, k60).
+1763718591: Client auto-2F1E1AF9-1908-8E3D-4B77-10887464C37F closed its connection.
+1763718597: Client noderedd56da88f84e0404f disconnected.
+1763718606: mosquitto version 2.0.22 terminating
+1763718606: Saving in-memory database to /mosquitto/data//mosquitto.db.
