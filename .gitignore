@@ -1,0 +1,7 @@
+*.db
+*.env
+*.backup
+mosquitto/data/
+mosquitto/log/
+venv/
+__pycache__/

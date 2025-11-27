@@ -35,3 +35,63 @@
 1763718597: Client noderedd56da88f84e0404f disconnected.
 1763718606: mosquitto version 2.0.22 terminating
 1763718606: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1763972900: mosquitto version 2.0.22 starting
+1763972900: Config loaded from /mosquitto/config/mosquitto.conf.
+1763972900: Opening ipv4 listen socket on port 1883.
+1763972900: Opening ipv6 listen socket on port 1883.
+1763972900: mosquitto version 2.0.22 running
+1763972988: New connection from 10.10.1.1:37310 on port 1883.
+1763972988: New client connected from 10.10.1.1:37310 as nodered6008ce19c39e8553 (p2, c1, k60).
+1763973040: Client nodered6008ce19c39e8553 disconnected.
+1763973040: New connection from 10.10.1.1:37338 on port 1883.
+1763973040: New client connected from 10.10.1.1:37338 as nodered97e507246b0bfef9 (p2, c1, k60).
+1763973087: New connection from 10.10.1.1:38112 on port 1883.
+1763973087: New client connected from 10.10.1.1:38112 as auto-2820E41A-65A9-2C9C-3470-BA0159ED1BAB (p2, c1, k60).
+1763974319: Client nodered97e507246b0bfef9 disconnected.
+1763974319: New connection from 10.10.1.1:53550 on port 1883.
+1763974319: New client connected from 10.10.1.1:53550 as nodered5ba760f7e08be9cc (p2, c1, k60).
+1763974481: Client nodered5ba760f7e08be9cc disconnected.
+1763974481: New connection from 10.10.1.1:41058 on port 1883.
+1763974481: New client connected from 10.10.1.1:41058 as nodered4400eceed7ad3b1b (p2, c1, k60).
+1763974525: Client auto-2820E41A-65A9-2C9C-3470-BA0159ED1BAB closed its connection.
+1763974529: Client nodered4400eceed7ad3b1b disconnected.
+1763974571: mosquitto version 2.0.22 terminating
+1763974571: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1764230515: mosquitto version 2.0.22 starting
+1764230515: Config loaded from /mosquitto/config/mosquitto.conf.
+1764230515: Opening ipv4 listen socket on port 1883.
+1764230515: Opening ipv6 listen socket on port 1883.
+1764230515: mosquitto version 2.0.22 running
+1764230711: New connection from 10.10.1.1:35244 on port 1883.
+1764230711: New client connected from 10.10.1.1:35244 as nodered0bfa465eb1cdd53e (p2, c1, k60).
+1764230766: New connection from 10.10.1.1:35558 on port 1883.
+1764230766: New client connected from 10.10.1.1:35558 as auto-13045768-1E4D-2A7A-52B4-4641FC10F14E (p2, c1, k60).
+1764230869: Client nodered0bfa465eb1cdd53e disconnected.
+1764230869: New connection from 10.10.1.1:34276 on port 1883.
+1764230869: New client connected from 10.10.1.1:34276 as nodered8dd3444881fb8164 (p2, c1, k60).
+1764230882: Client nodered8dd3444881fb8164 disconnected.
+1764230882: New connection from 10.10.1.1:60994 on port 1883.
+1764230882: New client connected from 10.10.1.1:60994 as nodered7585c1ee1085dd41 (p2, c1, k60).
+1764231384: Client nodered7585c1ee1085dd41 disconnected.
+1764231384: New connection from 10.10.1.1:58726 on port 1883.
+1764231384: New client connected from 10.10.1.1:58726 as nodered84fada0ca0980f1f (p2, c1, k60).
+1764231401: Client nodered84fada0ca0980f1f disconnected.
+1764231401: New connection from 10.10.1.1:43310 on port 1883.
+1764231401: New client connected from 10.10.1.1:43310 as noderedd66fcac4c318b2e4 (p2, c1, k60).
+1764231913: Client noderedd66fcac4c318b2e4 disconnected.
+1764231913: New connection from 10.10.1.1:35760 on port 1883.
+1764231913: New client connected from 10.10.1.1:35760 as nodered1189fc311badd153 (p2, c1, k60).
+1764232161: Client nodered1189fc311badd153 disconnected.
+1764232161: New connection from 10.10.1.1:59478 on port 1883.
+1764232161: New client connected from 10.10.1.1:59478 as nodered10ddb646b2dec59e (p2, c1, k60).
+1764232213: Client nodered10ddb646b2dec59e disconnected.
+1764232213: New connection from 10.10.1.1:60938 on port 1883.
+1764232213: New client connected from 10.10.1.1:60938 as noderede28907de37962f1c (p2, c1, k60).
+1764232269: Client noderede28907de37962f1c disconnected.
+1764232269: New connection from 10.10.1.1:43356 on port 1883.
+1764232269: New client connected from 10.10.1.1:43356 as nodered34fa7c4d248afaa6 (p2, c1, k60).
+1764232304: Client auto-13045768-1E4D-2A7A-52B4-4641FC10F14E closed its connection.
+1764232316: Saving in-memory database to /mosquitto/data//mosquitto.db.
+1764232548: Client nodered34fa7c4d248afaa6 disconnected.
+1764232562: mosquitto version 2.0.22 terminating
+1764232562: Saving in-memory database to /mosquitto/data//mosquitto.db.

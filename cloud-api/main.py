@@ -1,25 +1,27 @@
-from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi import FastAPI, Depends, HTTPException, status, Query
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from pydantic import BaseModel
-from sqlalchemy import create_engine, Column, Integer, String, Float
+from sqlalchemy import (
+    create_engine, Column, Integer, String, Float,
+    Boolean, DateTime
+)
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-from datetime import datetime
-import base64
+from datetime import datetime, timedelta
 import requests
 import time
 
-
-import requests
-
-# ---------- FastAPI App ----------
+# -------------------------------------------------------
+# FASTAPI APP
+# -------------------------------------------------------
 app = FastAPI(title="Enterprise IoT Cloud API")
 
-
-# ---------- Security Settings ----------
-SECRET_KEY = "supersecretlocalkey"
+# -------------------------------------------------------
+# SECURITY / AUTH
+# -------------------------------------------------------
+SECRET_KEY = ""
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_SECONDS = 3600
 
@@ -28,36 +30,9 @@ pwd_context = CryptContext(
     bcrypt__ident="2b",
     deprecated="auto"
 )
+
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
-# ---------- Database Setup ----------
-engine = create_engine("sqlite:///iot.db")
-SessionLocal = sessionmaker(bind=engine)
-
-Base = declarative_base()
-
-class Telemetry(Base):
-    __tablename__ = "telemetry"
-    id = Column(Integer, primary_key=True, index=True)
-    device_id = Column(String, index=True)
-    timestamp = Column(Integer)
-    latitude = Column(Float)
-    longitude = Column(Float)
-    speed = Column(Integer)
-    temperature = Column(Float)
-
-Base.metadata.create_all(engine)
-
-# ---------- IoT Telemetry Model ----------
-class TelemetryPayload(BaseModel):
-    device_id: str
-    timestamp: int
-    latitude: float
-    longitude: float
-    speed: int
-    temperature: float
-
-# ---------- Authentication ----------
 fake_user = {
     "username": "admin",
     "password": pwd_context.hash("admin123")
@@ -84,7 +59,52 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-# ---------- API Endpoints ----------
+# -------------------------------------------------------
+# DATABASE
+# -------------------------------------------------------
+engine = create_engine("sqlite:///iot.db")
+SessionLocal = sessionmaker(bind=engine)
+Base = declarative_base()
+
+# -------------------------------------------------------
+# TABLE: DEVICE (New!)
+# -------------------------------------------------------
+class Device(Base):
+    __tablename__ = "devices"
+    id = Column(Integer, primary_key=True)
+    device_id = Column(String, unique=True, index=True)
+    is_active = Column(Boolean, default=False)
+    expires_at = Column(DateTime, nullable=True)
+
+# -------------------------------------------------------
+# TABLE: TELEMETRY
+# -------------------------------------------------------
+class Telemetry(Base):
+    __tablename__ = "telemetry"
+    id = Column(Integer, primary_key=True, index=True)
+    device_id = Column(String, index=True)
+    timestamp = Column(Integer)
+    latitude = Column(Float)
+    longitude = Column(Float)
+    speed = Column(Integer)
+    temperature = Column(Float)
+
+Base.metadata.create_all(engine)
+
+# -------------------------------------------------------
+# TELEMETRY MODEL
+# -------------------------------------------------------
+class TelemetryPayload(BaseModel):
+    device_id: str
+    timestamp: int
+    latitude: float
+    longitude: float
+    speed: int
+    temperature: float
+
+# -------------------------------------------------------
+# LOGIN
+# -------------------------------------------------------
 @app.post("/login")
 async def login(form_data: OAuth2PasswordRequestForm = Depends()):
     if not authenticate_user(form_data.username, form_data.password):
@@ -92,9 +112,22 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
     token = create_access_token(form_data.username)
     return {"access_token": token, "token_type": "bearer"}
 
+# -------------------------------------------------------
+# TELEMETRY ENDPOINT (now linked to payment)
+# -------------------------------------------------------
 @app.post("/telemetry", dependencies=[Depends(get_current_user)])
 async def receive_telemetry(payload: TelemetryPayload):
     db = SessionLocal()
+
+    # Check device exists
+    device = db.query(Device).filter(Device.device_id == payload.device_id).first()
+    if not device:
+        raise HTTPException(status_code=404, detail="Device not registered")
+
+    # Check subscription
+    if not device.is_active or device.expires_at < datetime.utcnow():
+        raise HTTPException(status_code=403, detail="Device subscription expired")
+
     record = Telemetry(**payload.dict())
     db.add(record)
     db.commit()
@@ -106,50 +139,73 @@ async def get_latest():
     data = db.query(Telemetry).order_by(Telemetry.id.desc()).first()
     return data
 
-# ---------- M-PESA Sandbox C2B Config ----------
-MPESA_CONSUMER_KEY = "cDu5glQs0Ada1rBGWbKsF84AyAtMoICfEKsNo6J4wRlCMCWd"
-MPESA_CONSUMER_SECRET = "H1XKKusmExT3tmAPaAYd4ozoVNTaOWG9KmzOVRZwDgqCkAKWlYN0TDXxBAqk6ggD"
-MPESA_C2B_SANDBOX_URL = "https://sandbox.safaricom.co.ke"
 
-# ---------- Helper Functions ----------
+# -------------------------------------------------------
+# M-PESA C2B CONFIG
+# -------------------------------------------------------
+MPESA_CONSUMER_KEY = ""
+MPESA_CONSUMER_SECRET = ""
+MPESA_C2B_SANDBOX_URL = ""
+
 def get_access_token():
-    """Get access token from M-PESA sandbox"""
     url = f"{MPESA_C2B_SANDBOX_URL}/oauth/v1/generate?grant_type=client_credentials"
     response = requests.get(url, auth=(MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET))
     response.raise_for_status()
     return response.json().get("access_token")
 
-
-def c2b_simulate_payment(phone_number: str, amount: float, bill_ref="IoTPayment"):
-    """
-    Simulate a Customer-to-Business payment in the Sandbox
-    """
+def c2b_simulate_payment(phone_number: str, amount: float, bill_ref: str):
     token = get_access_token()
     payload = {
-        "ShortCode": "600000",                  # Default sandbox shortcode
+        "ShortCode": "600000",
         "CommandID": "CustomerPayBillOnline",
         "Amount": amount,
         "Msisdn": phone_number,
         "BillRefNumber": bill_ref
     }
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Content-Type": "application/json"
-    }
+    headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
     url = f"{MPESA_C2B_SANDBOX_URL}/mpesa/c2b/v1/simulate"
     response = requests.post(url, json=payload, headers=headers)
     response.raise_for_status()
     return response.json()
 
 
-# ---------- FastAPI Endpoint ----------
+# -------------------------------------------------------
+# M-PESA PAYMENT ENDPOINT (TRIGGER)
+# -------------------------------------------------------
+
+
+
 @app.post("/mpesa/pay", dependencies=[Depends(get_current_user)])
-async def mpesa_pay(phone_number: str, amount: float):
+async def mpesa_pay(
+    phone_number: str = Query(...),
+    amount: float = Query(...),
+    device_id: str = Query(...)
+):
     """
-    Trigger a sandbox C2B payment
+    User pays → device is activated for 24h
     """
-    try:
-        result = c2b_simulate_payment(phone_number, amount)
-        return {"status": "success", "data": result}
-    except requests.HTTPError as e:
-        return {"status": "error", "detail": str(e), "response": e.response.text}
+    db = SessionLocal()
+
+    # Ensure device exists, if not create it
+    device = db.query(Device).filter(Device.device_id == device_id).first()
+    if not device:
+        device = Device(device_id=device_id)
+        db.add(device)
+        db.commit()
+
+    # Trigger payment
+    mpesa_response = c2b_simulate_payment(phone_number, amount, device_id)
+
+    # Activate device for 24 hours
+    device.is_active = True
+    device.expires_at = datetime.utcnow() + timedelta(hours=24)
+    db.commit()
+
+    return {
+        "status": "success",
+        "mpesa_response": mpesa_response,
+        "device_status": {
+            "device_id": device_id,
+            "active_until": device.expires_at
+        }
+    }
