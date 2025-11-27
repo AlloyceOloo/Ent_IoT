@@ -1,6 +1,8 @@
 *.db
 *.env
 *.backup
+eval"$(ssh-agent-s)"
+eval"$(ssh-agent-s)".pub
 mosquitto/data/
 mosquitto/log/
 venv/
