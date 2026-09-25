@@ -1,108 +1,96 @@
-# Enterprise IoT Platform — Industrial Fleet Commander
+# Enterprise IoT Platform — Telemetry Ingestion & Predictive Maintenance AI
 
-A full-stack industrial IoT telemetry platform featuring **Mosquitto MQTT**, real-time sensor stream ingestion, autonomous AI predictive maintenance, and an interactive glass-matrix web cockpit.
+[![Production Live](https://img.shields.io/badge/Production-Live%20at%20alloyce.duckdns.org%2Fiot-a855f7?style=for-the-badge&logo=caddy)](https://alloyce.duckdns.org/iot)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python)](https://python.org)
+[![MQTT Mosquitto](https://img.shields.io/badge/MQTT-Mosquitto%20v2.0-660066?style=for-the-badge&logo=eclipsemosquitto)](https://mosquitto.org)
+[![FFT Spectral](https://img.shields.io/badge/Vibration-FFT%20Frequency%20Domain-0284c7?style=for-the-badge)](https://numpy.org)
+[![AI Predictive Sentinel](https://img.shields.io/badge/Predictive%20AI-Groq%20LLaMA%203.3-f55036?style=for-the-badge)](https://groq.com)
+[![n8n ERP Dispatch](https://img.shields.io/badge/ERP%20Dispatch-n8n%20Workflows-ea4b71?style=for-the-badge&logo=n8n)](https://n8n.io)
 
-[![Live Production Cockpit](https://img.shields.io/badge/Live_Cockpit-alloyce.duckdns.org%2Fiot--platform-a855f7?style=for-the-badge&logo=google-chrome&logoColor=white)](https://alloyce.duckdns.org/iot-platform)
-
-## 🌐 Live Web System & AI Agent Swarm
-
-The system is deployed live on **Oracle Cloud Always Free (ARM64)** under the unified ecosystem endpoint:
-- **Interactive Cockpit**: [https://alloyce.duckdns.org/iot-platform](https://alloyce.duckdns.org/iot-platform)
-- **Flagship Ecosystem Hub**: [https://alloyce.duckdns.org](https://alloyce.duckdns.org)
-- **Guided Voice Walkthrough**: Built-in human-sounding narrated tour walking viewers through MQTT broker streaming, harmonic vibration analysis, bearing degradation simulation, and automated ERP work orders.
-
-### Autonomous AI Agent Swarm (Groq LLaMA 3.3)
-- **Fleet Sentinel Prime** — Master Industrial IoT AI Orchestrator coordinating fleet telemetry.
-- **Telemetry Anomaly Detector** — Evaluates multi-variate vibration (Hz), temperature (°C), and RPM metrics to detect abnormal mechanical harmonics.
-- **Predictive Maintenance Engine** — Estimates Remaining Useful Life (RUL) and flags critical equipment failure windows before catastrophic breakdowns.
-- **ERP Work-Order Dispatcher** — Formulates maintenance work orders with parts procurement lists and required technician certifications.
-- **Human-in-the-Loop Safety Gate** — Plant manager authorization gate before throttling equipment or dispatching emergency crews.
-
-### n8n Workflow Automation
-Includes exportable production n8n workflow definition in [`workflows/iot-predictive-maintenance.json`](workflows/iot-predictive-maintenance.json):
-```
-MQTT Sensor Stream Webhook -> Groq Predictive Maintenance Agent -> RUL Filter -> Dispatch SAP Work Order
-```
-
-## Overview
-
-This project is a full-stack IoT platform demonstrating:
-
-- Real-time device telemetry (vibration, speed, temperature, power)  
-- Storage of telemetry data in a database via a FastAPI backend  
-- Industrial asset monitoring with predictive maintenance workflows  
-- Integration with n8n dashboards for live visualization and automation  
-- MQTT communication using a local Mosquitto broker  
-
-It is designed for testing, prototyping, and learning IoT + fintech integration.
+> Industrial IoT edge telemetry ingestion engine handling high-frequency sensor feeds over Mosquitto MQTT. Features Fast Fourier Transform (FFT) harmonic vibration decomposition, autonomous Remaining Useful Life (RUL) estimation via Groq AI, and automated SAP ERP work-order dispatching via n8n.
 
 ---
 
-## Requirements
+## 1. System Architecture
 
-- Python 3.10+  
-- Node.js & Node-RED  
-- Docker & Docker Compose  
-- Python packages from `requirements.txt`  
+```mermaid
+flowchart TD
+    Edge["Industrial Edge Assets (Turbines, Compressors, Robotic Arms)"] -->|MQTT telemetry/fleet/+ QoS 1| Broker["Eclipse Mosquitto MQTT Broker (:1883)"]
+    Broker --> Ingest["Python Ingestion Worker Pool"]
+    
+    subgraph SpectralAnalysis["DSP & Feature Extraction"]
+        Ingest --> FFT["FFT Frequency Domain Decomposition (20.48 kHz)"]
+        FFT --> Harmonics["Harmonic Sideband Analyzer (1X, 2X, 3X Shaft Orders)"]
+    end
 
----
+    subgraph AISwarm["Autonomous Fleet Sentinel Swarm (Groq LLaMA 3.3)"]
+        Harmonics --> Sentinel["Fleet Sentinel Prime"]
+        Sentinel --> Detector["Anomaly Detector (Outer Raceway Flaking)"]
+        Sentinel --> RUL["Predictive Maintenance (Remaining Useful Life Calculator)"]
+        Sentinel --> ERP["ERP Work-Order Dispatcher"]
+    end
 
-## Setup Instructions
-
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/YOUR_USERNAME/enterprise-iot-platform.git
-cd enterprise-iot-platform
-```
-
-### 2. Setup FastAPI Backend
-
-```bash
-cd cloud-api
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
-```
-
-### 3. Setup Mosquitto MQTT Broker
-
-```bash
-cd ../mosquitto
-docker-compose up --build -d
-```
-
-### 4. Start Node-RED
-
-```bash
-node-red
-```
-
-### 5. Run Device Simulator
-
-```bash
-cd ../device-simulator
-source venv/bin/activate
-python gps_simulator.py
+    subgraph ERPAutomation["n8n Industrial Maintenance Pipeline"]
+        ERP --> Gate["Plant Manager Work-Order Approval Gate"]
+        Gate -->|Authorized| Dispatch["SAP / ERP Dispatch: Ceramic Bearings & Tech Crew"]
+    end
 ```
 
 ---
 
-## Node-RED Flow Overview
+## 2. Monitored Industrial Asset Classes
 
-- **Telemetry Flow:** `MQTT In → Function Node (adds headers) → HTTP Request → Debug Node`  
-- **M-PESA Flow:** `Inject Node (trigger payment) → Function Node (sets payload + headers) → HTTP Request → Debug Node`  
-
-**Notes:**  
-- Update `msg.headers.Authorization` with a valid JWT token from `/login`  
-- JWT token expires in 1 hour
+| Asset ID | Equipment Type | Primary Telemetry Metrics | Critical Failure Mode |
+|---|---|---|---|
+| `dev_01` | **Industrial Gas Turbine A1** | Vibration (Hz), Temperature (°C), RPM, Load (kW) | Bearing flaking, outer raceway spalling |
+| `dev_02` | **Cooling Tower Compressor 03** | Vibration (Hz), Coolant Temp (°C), Flow Rate | Coolant restriction, valve cavitation |
+| `dev_03` | **High-Precision Robotic Arm B** | Tri-axial Vibration, Joint Torque, Thermal Dissipation | Joint backlash, gear teeth pitting |
+| `dev_04` | **Grid Substation Step-Down** | Harmonic Distortion, Dielectric Oil Temp, Bus kW | Transformer core saturation, dielectric breakdown |
 
 ---
 
-## Security
+## 3. Fast Fourier Transform (FFT) Vibration Analysis
 
-- JWT-based authentication for all endpoints  
-- M-PESA payments run in sandbox mode only — no real money transactions  
-- `.gitignore` ensures local DB, logs, and secrets are not uploaded
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Turbine as Gas Turbine A1 Sensor
+    participant Broker as Mosquitto MQTT
+    participant Worker as FFT DSP Worker
+    participant AI as Fleet Sentinel (Groq AI)
+    actor PlantMgr as Plant Safety Supervisor
+    participant ERP as SAP ERP System
 
+    Turbine->>Broker: PUBLISH telemetry/fleet/dev_01 { vib: 8.9 Hz, temp: 112.4°C }
+    Broker->>Worker: Consume high-frequency vibration stream
+    Worker->>Worker: Compute FFT frequency spectrum & sideband peaks
+    Worker->>AI: ALARM: 8.9 Hz fundamental peak detected (Baseline: 1.4 Hz)
+    AI->>AI: Calculate Remaining Useful Life (RUL: 26.4 hours before catastrophic cage failure)
+    AI->>PlantMgr: Trigger Work Order Approval Gate Modal
+    PlantMgr->>AI: Authorize Emergency Maintenance Dispatch
+    AI->>ERP: Dispatch Work Order #WO-9021 (Ceramic Bearings Part #TB-8841-A)
+    ERP-->>PlantMgr: Technical squad dispatched; load throttled by 50%
+```
+
+---
+
+## 4. Live Production Walkthrough
+
+Test live MQTT sensor telemetry, inject mechanical bearing faults, and dispatch ERP work orders in the interactive cockpit at:
+👉 **[https://alloyce.duckdns.org/iot](https://alloyce.duckdns.org/iot)**
+
+---
+
+## 5. Repository Structure
+
+```
+.
+├── edge/
+│   ├── mqtt_client.py    # High-throughput MQTT ingestion client
+│   ├── dsp_fft.py        # NumPy Fast Fourier Transform frequency analyzer
+│   └── fleet_models.py   # Multi-variate asset telemetry schemas
+├── workflows/            # n8n SAP/ERP work-order dispatch pipeline JSON
+├── config/               # Mosquitto broker configuration
+├── Dockerfile            # Containerized edge runtime
+└── compose.yaml          # Standalone fleet simulation compose
+```
