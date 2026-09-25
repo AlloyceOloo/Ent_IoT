@@ -1,0 +1,64 @@
+{
+  "name": "Enterprise IoT Predictive Maintenance & ERP Dispatch Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mqtt-anomaly-stream",
+        "responseMode": "onReceived"
+      },
+      "name": "MQTT Sensor Stream Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "prompt": "Evaluate multi-variate vibration and temperature telemetry. Calculate Remaining Useful Life (RUL) and maintenance urgency."
+      },
+      "name": "Groq Predictive Maintenance Agent",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{$json.rulHours}}",
+              "operation": "smallerEqual",
+              "value2": 48
+            }
+          ]
+        }
+      },
+      "name": "Urgent Maintenance Filter",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://127.0.0.1:3002/api/iot-platform/work-orders",
+        "method": "POST",
+        "bodyParametersUi": {
+          "parameter": [
+            { "name": "deviceId", "value": "={{$json.deviceId}}" },
+            { "name": "workOrderType", "value": "EMERGENCY_BEARING_REPLACEMENT" }
+          ]
+        }
+      },
+      "name": "Dispatch SAP Work Order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [960, 200]
+    }
+  ],
+  "connections": {
+    "MQTT Sensor Stream Webhook": { "main": [[{ "node": "Groq Predictive Maintenance Agent", "type": "main", "index": 0 }]] },
+    "Groq Predictive Maintenance Agent": { "main": [[{ "node": "Urgent Maintenance Filter", "type": "main", "index": 0 }]] },
+    "Urgent Maintenance Filter": { "main": [[{ "node": "Dispatch SAP Work Order", "type": "main", "index": 0 }]] }
+  }
+}
